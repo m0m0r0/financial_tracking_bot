@@ -1,0 +1,1 @@
+Telegram Bot that takes information on spends and earnings of a pearson and feeds this info into a google spreadsheet.
