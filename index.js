@@ -1,3 +1,4 @@
+//setup
 import path from "node:path";
 import "dotenv/config";
 
@@ -5,6 +6,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+
+//google sheets auth && config
 const spreadsheetId = `${process.env.SHEETS_ID}`;
 import { google } from "googleapis";
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
@@ -16,7 +19,7 @@ const auth = new google.auth.GoogleAuth({
 });
 
 
-//onst Bot = require('node-telegram-bot-api');
+//const Bot = require('node-telegram-bot-api');
 //const bot = new Bot(process.env.TELEGRAM_KEY, {polling:true});
 
 import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder } from "node-telegram-bot-api";
@@ -27,9 +30,8 @@ async function update_spreadsheet(spreadsheetId, range, valueInputOption, _value
     const client = await auth.getClient();
     const sheets = google.sheets({version: 'v4', auth: client});
 
-    let values = [['1', '2', '3', '1']];
     const resource = {
-        values
+        _values
     };
     try{
         const result = await sheets.spreadsheets.values.append({
@@ -49,17 +51,7 @@ async function update_spreadsheet(spreadsheetId, range, valueInputOption, _value
     }
 }
 
-
-//Pre-assign menu text
-const firstMenu = "O que você deseja fazer?";
-const secondMenu = "<b>Menu 2</b>\n\nA better menu with even more shiny inline buttons.";
-
-//Pre-assign button text
-const rendaBotao = "Adicionar Renda";
-const gastoBotao = "Adicionar Gasto";
-const reservaBotao = "Reserva";
-const dividaBotao = "Dívidas";
-
+const primeiroMenuTextoMarcacao = new InlineKeyboard().text(backButton, backButton).text(tutorialButton, "https://core.telegram.org/bots/tutorial");
 
 const primeiroMenu = {
     text: "O que você deseja fazer?",
