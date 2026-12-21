@@ -26,32 +26,6 @@ import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder } from "node-telegram-
 import { run } from "node-telegram-bot-api/node";
 const bot = new Bot(`${process.env.TELEGRAM_KEY}`);
 
-async function update_spreadsheet(spreadsheetId, range, valueInputOption, _values){
-    const client = await auth.getClient();
-    const sheets = google.sheets({version: 'v4', auth: client});
-
-    const resource = {
-        _values
-    };
-    try{
-        const result = await sheets.spreadsheets.values.append({
-        spreadsheetId,
-        range: 'sheet1',
-        valueInputOption: 'RAW',
-        resource,       
-        });
-        console.log(`${result.data.updates.updatedCells} células adicionadas.`);
-        return result;
-    }catch(error){
-        if(error.response && error.response.data && error.response.data.error){
-            console.error('Erro na API do Google:', error.response.data.error.message);
-        } else {
-            console.error('Erro no sistema:', error.message);
-        }
-    }
-}
-
-const primeiroMenuTextoMarcacao = new InlineKeyboard().text(backButton, backButton).text(tutorialButton, "https://core.telegram.org/bots/tutorial");
 
 const primeiroMenu = {
     text: "O que você deseja fazer?",
@@ -64,18 +38,32 @@ const primeiroMenu = {
                 ],
                 [
                     {text: "Reserva", callback_data: "reserva"},
-                    {text: "Dívidas", callback_data: "divida"}
+                    {text: "Dívida", callback_data: "divida"}
                 ]
             ]
         }
     }
 }
 
-bot.hears(/\/?ola|oi|olá/i, (msg, match) => {
-    const chatId = msg.chat.id;
-    bot.reply(chatId, primeiroMenu);
-});
+const segundoMenu = {
+    options: {
+        reply_markup: {
+            inline_keyboard: [
+                [
+                    {text: "Novo Tipo", callback_data: "novo"},
+                    {text: "Tipo Existente", calback_data: "existente"}
+                ],
+                [
+                    {text: "Ver Todos Tipos", callback_data: "verTipos"},
+                    {text: "Voltar", callback_data: "voltar"}
+                ]
+            ]
+        }
+    }
+}
 
-update_spreadsheet(spreadsheetId);
+bot.hears(/\/?ola|oi|olá|eae/i, async (ctx) => {
+    await ctx.reply(primeiroMenu.text, primeiroMenu.options);
+});
 
 await run(bot, { exitOnError: true });
