@@ -22,48 +22,77 @@ const auth = new google.auth.GoogleAuth({
 //const Bot = require('node-telegram-bot-api');
 //const bot = new Bot(process.env.TELEGRAM_KEY, {polling:true});
 
-import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder } from "node-telegram-bot-api";
+import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder , editMessageText} from "node-telegram-bot-api";
 import { run } from "node-telegram-bot-api/node";
 const bot = new Bot(`${process.env.TELEGRAM_KEY}`);
 
+let setp = null;
+let tipo = null;
+let nome = null;
 
-const primeiroMenu = {
+
+const primeiroMenu ={
     text: "O que você deseja fazer?",
-    options: {
-        reply_markup: {
-            inline_keyboard: [
-                [
-                    {text: "Adicionar Renda", callback_data: "renda"},
-                    {text: "Adicionar Gasto", callback_data: "gasto"}
-                ],
-                [
-                    {text: "Reserva", callback_data: "reserva"},
-                    {text: "Dívida", callback_data: "divida"}
-                ]
-            ]
-        }
-    }
+    reply_markup: new InlineKeyboardBuilder()
+    .text("Adicionar Renda", "renda")
+    .text("Adicionar Gasto", "gasto")
+    .row()
+    .text("Reserva", "reserva")
+    .text("Dívida", "divida")
+    .row()
+    .text("Sair", "sair")
+    .build()
+
 }
 
 const segundoMenu = {
-    options: {
-        reply_markup: {
-            inline_keyboard: [
-                [
-                    {text: "Novo Tipo", callback_data: "novo"},
-                    {text: "Tipo Existente", calback_data: "existente"}
-                ],
-                [
-                    {text: "Ver Todos Tipos", callback_data: "verTipos"},
-                    {text: "Voltar", callback_data: "voltar"}
-                ]
-            ]
+    reply_markup: new InlineKeyboardBuilder() 
+        .text ("Novo Tipo", "novo")
+        .text ("Tipo Existente", "existente")
+        .row()
+        .text ("Ver Todos Tipos", "verTipos")
+        .text ("Voltar P/ início", "voltar_menu1")
+        .row()
+        .build()
+};
+
+const novoMenu = {
+    reply_markup: new InlineKeyboardBuilder()
+    .text ("Nome")
+};
+
+const existenteMenu = {
+
+};
+    
+
+bot.hears(/\/?ola|oi|olá|eae/i, async (ctx) => {    
+    await ctx.reply(primeiroMenu.text, {
+        reply_markup: primeiroMenu.reply_markup,text ("Ver Todos Tipos", "verTipos")
+    });
+    }   
+);
+
+bot.on("callback_query", async (ctx) => {
+    const data = ctx.callbackQuery?.data;
+    if (!data) return;
+
+    await ctx .answerCallbackQuery();
+
+    switch (data){
+        case ("renda" || "gasto" || "reserva" || "divida"):{
+            await bot.editMessageText({ 
+                text: 'Você ja adicionou um(a) ${data} com o mesmo tipo?',
+                reply_markup: segundoMenu.reply_markup, v                                                                        
+            })
+        }
+        case ("novo"):{
+
         }
     }
-}
 
-bot.hears(/\/?ola|oi|olá|eae/i, async (ctx) => {
-    await ctx.reply(primeiroMenu.text, primeiroMenu.options);
-});
+    }
+
+);
 
 await run(bot, { exitOnError: true });

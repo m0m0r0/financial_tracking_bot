@@ -9,6 +9,8 @@ async function connectToGoogleSheets(){
     }
 }
 
+
+
 async function update_spreadsheet(spreadsheetId, range, valueInputOption, _values){
     const client = await auth.getClient();
     const sheets = google.sheets({version: 'v4', auth: client});
