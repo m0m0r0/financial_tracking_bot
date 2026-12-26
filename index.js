@@ -22,11 +22,11 @@ const auth = new google.auth.GoogleAuth({
 //const Bot = require('node-telegram-bot-api');
 //const bot = new Bot(process.env.TELEGRAM_KEY, {polling:true});
 
-import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder , editMessageText} from "node-telegram-bot-api";
+import { Bot, InlineKeyboardBuilder, ReplyKeyboardBuilder} from "node-telegram-bot-api";
 import { run } from "node-telegram-bot-api/node";
 const bot = new Bot(`${process.env.TELEGRAM_KEY}`);
 
-let setp = null;
+let step = null;
 let tipo = null;
 let nome = null;
 
@@ -59,16 +59,25 @@ const segundoMenu = {
 const novoMenu = {
     reply_markup: new InlineKeyboardBuilder()
     .text ("Nome")
+    .build()
 };
 
 const existenteMenu = {
 
 };
+
+/*const volta_inicio = {
+    reply_markup: new InlineKeyboardBuilder()
+    .text ("Voltar para o início")
+    .build(),
+    await ctx.editMessageText({
+    })
+}*/
     
 
 bot.hears(/\/?ola|oi|olá|eae/i, async (ctx) => {    
     await ctx.reply(primeiroMenu.text, {
-        reply_markup: primeiroMenu.reply_markup,text ("Ver Todos Tipos", "verTipos")
+        reply_markup: primeiroMenu.reply_markup,
     });
     }   
 );
@@ -80,15 +89,26 @@ bot.on("callback_query", async (ctx) => {
     await ctx .answerCallbackQuery();
 
     switch (data){
-        case ("renda" || "gasto" || "reserva" || "divida"):{
-            await bot.editMessageText({ 
-                text: 'Você ja adicionou um(a) ${data} com o mesmo tipo?',
-                reply_markup: segundoMenu.reply_markup, v                                                                        
+        case ("renda"):
+        case ("gasto"):
+        case ("reserva"):
+        case ("divida"):{
+            step = null;
+            tipo = data;
+            await ctx.editMessageText({            
+            text: `Você já adicionou ${tipo} desse tipo?`,
+            reply_markup: segundoMenu.reply_markup}
+            );
+            return;
+        }
+        /*case ("novo"):{
+            step = "novo_nome";
+            await bot.editMessageText({
+                text: "Qual é o novo nome?",
+                reply_markup: 
             })
-        }
-        case ("novo"):{
 
-        }
+        }*/
     }
 
     }
